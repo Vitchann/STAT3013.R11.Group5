@@ -137,7 +137,7 @@ Required inputs on disk:
 
 The server checks the SHA-256 of every model file against its configuration before loading. Inputs are ordered as the 21 predictors. Missing values pass through the preprocessing fitted on Train. For Problem 1, the raw probability is clipped by the configured epsilon, converted to log-odds, and passed to the calibrator; the threshold is read from the configuration and cannot be changed in the interface.
 
-Model binaries are excluded from Git by design. On a new machine or clone, regenerate them by running the notebooks listed in the root [README](../README.md#local-web-demo). If a model is missing or its hash does not match, the dashboard and statistical results still load, but that problem's prediction button is disabled; no substitute predictions are produced.
+Trained model binaries are included in Git under `outputs/models/`. On a new clone, install the pinned project dependencies and start the demo. To regenerate the models, run the notebooks listed in the root [README](../README.md#local-web-demo). If a model is missing or its hash does not match, the dashboard and statistical results still load, but that problem's prediction button is disabled; no substitute predictions are produced.
 
 The app binds only to `127.0.0.1` and is suitable for a local recording. It is not a public deployment configuration.
 

@@ -42,7 +42,6 @@ token.json
 *.key
 
 # Large/local artifacts. Keep tracked CSV data, result tables and figures.
-/outputs/models/
 /outputs/validation/
 /outputs/reruns/
 /outputs/presentations/
@@ -55,6 +54,9 @@ token.json
 *.pickle
 *.cbm
 *.onnx
+
+# Share trained project models with the team.
+!/outputs/models/**/*.joblib
 
 # Local editor settings and temporary files
 .vscode/
