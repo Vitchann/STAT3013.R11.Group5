@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "models": [
+    "MedianBaseline",
+    "LinearRegression",
+    "RandomForest",
+    "LightGBM",
+    "XGBoost",
+    "CatBoost"
+  ],
+  "folds": 3,
+  "artifacts": 15,
+  "unique_scored_orders": 3178,
+  "train_only": true,
+  "validation_a_predicted": false,
+  "validation_b_predicted": false,
+  "test_predicted": false,
+  "model_reload_verified": true,
+  "completed_utc": "2026-12-02T09:19:56.442923+00:00"
+}

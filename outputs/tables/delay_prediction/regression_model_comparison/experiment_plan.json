@@ -1,0 +1,138 @@
+{
+  "declared_utc": "2026-12-02T09:19:33.587568+00:00",
+  "stage": "exploratory",
+  "target": "calendar days late among late Train orders",
+  "fit_and_score_source_split": "train",
+  "validation_a_predicted": false,
+  "validation_b_predicted": false,
+  "test_predicted": false,
+  "folds": [
+    [
+      "fold_1",
+      "2017-07-01",
+      "2017-10-01"
+    ],
+    [
+      "fold_2",
+      "2017-10-01",
+      "2018-01-01"
+    ],
+    [
+      "fold_3",
+      "2018-01-01",
+      "2018-03-02"
+    ]
+  ],
+  "features": [
+    "distance_km_mean",
+    "customer_state",
+    "item_count",
+    "seller_count",
+    "purchase_hour",
+    "purchase_weekday",
+    "estimated_window_days",
+    "items_value",
+    "freight_value",
+    "total_product_weight_g",
+    "total_product_volume_cm3",
+    "product_category_count",
+    "purchase_is_national_holiday",
+    "days_to_next_national_holiday",
+    "national_holiday_count_in_estimated_window",
+    "destination_rain_state_mean_mm",
+    "origin_rain_state_mean_mm",
+    "destination_humidity_state_mean_pct",
+    "origin_humidity_state_mean_pct",
+    "destination_air_temp_state_mean_c",
+    "origin_air_temp_state_mean_c"
+  ],
+  "categorical_features": [
+    "customer_state",
+    "purchase_weekday"
+  ],
+  "parameters": {
+    "LinearRegression": {
+      "n_jobs": 4
+    },
+    "RandomForest": {
+      "n_estimators": 300,
+      "min_samples_leaf": 2,
+      "criterion": "squared_error",
+      "random_state": 42,
+      "n_jobs": 4
+    },
+    "LightGBM": {
+      "objective": "regression_l1",
+      "n_estimators": 100,
+      "learning_rate": 0.1,
+      "num_leaves": 31,
+      "max_depth": -1,
+      "min_child_samples": 20,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "random_state": 42,
+      "n_jobs": 4,
+      "deterministic": true,
+      "force_col_wise": true,
+      "verbosity": -1
+    },
+    "XGBoost": {
+      "objective": "reg:absoluteerror",
+      "eval_metric": "mae",
+      "tree_method": "hist",
+      "n_estimators": 100,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "min_child_weight": 1,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 1.0,
+      "random_state": 42,
+      "n_jobs": 4
+    },
+    "CatBoost": {
+      "loss_function": "MAE",
+      "eval_metric": "MAE",
+      "iterations": 100,
+      "learning_rate": 0.1,
+      "depth": 6,
+      "random_seed": 42,
+      "thread_count": 4,
+      "task_type": "CPU",
+      "use_best_model": false,
+      "allow_writing_files": false,
+      "verbose": false,
+      "cat_features": [
+        "customer_state",
+        "purchase_weekday"
+      ]
+    }
+  },
+  "label_rule": "purchase < fold start and delivered < fold start for fitting",
+  "preprocessing_fit": "fold fit rows only",
+  "tuning": false,
+  "early_stopping": false,
+  "prediction_floor_days": 1,
+  "rounding": false,
+  "primary_metric": "MAE",
+  "losses": {
+    "LinearRegression": "least squares",
+    "RandomForest": "squared error",
+    "LightGBM": "absolute error",
+    "XGBoost": "absolute error",
+    "CatBoost": "absolute error"
+  },
+  "baseline": "median target of each fold fit sample",
+  "bootstrap_unit": "purchase date",
+  "bootstrap_reps": 2000,
+  "bootstrap_seed": 42,
+  "ci_scope": "pointwise 95%",
+  "p_adjustment": "Holm across five model-minus-baseline approximate p-values",
+  "interpretation": "descriptive fixed-configuration comparison; no deployment/model-selection claim",
+  "input_hashes": {
+    "data/processed/research_data_weather_price_holiday_assume_utc.csv": "83c8387c68716ca388e3634a6c76dfbdaa72ba7b6ee8b29ec07b798b1a369593",
+    "docs/predictor_list.csv": "044dc58a193c4f92f9bc5d09388d666956040ab51c765367f70a79ca4549569e",
+    "data/ml_preparation/split_manifest.csv": "4acf1fd734bf69d5e45e8ba923b8c52a50ed87e0745909d6176fa7fad1475582"
+  }
+}

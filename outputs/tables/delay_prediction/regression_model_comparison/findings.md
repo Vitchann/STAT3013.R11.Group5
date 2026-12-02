@@ -1,0 +1,3 @@
+# Train-only regression model comparison
+
+Lowest observed pooled MAE: **MedianBaseline**, **6.403 days**. Median baseline: **6.403 days**. Models whose pointwise difference interval is entirely below zero: **none**. These are exploratory results for fixed configurations, using only late orders in the original Train split. They do not estimate whether an order will be late or establish a deployment-ready model. The small folds, exclusion of pending long delays, changing delay distributions and prior data inspection limit interpretation. A stronger observed ranking here needs a separately declared evaluation before changing the frozen demo model.

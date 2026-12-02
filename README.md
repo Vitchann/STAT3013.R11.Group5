@@ -127,6 +127,23 @@ Train-only temporal diagnostics give pooled later-period MAEs of 6.40 days for t
 
 Explore the [factor-analysis notebooks and regression experiments](notebooks/06_delay_prediction/), [saved regression plan](outputs/tables/delay_prediction/regression_catboost/experiment_plan.json), [validation metrics](outputs/tables/delay_prediction/regression_catboost/validation_metrics.csv), and [temporal diagnostics](outputs/tables/delay_prediction/regression_train_diagnostics/pooled_metrics.csv). The weather-removal diagnostic addresses conditional delay duration; the classification feature-group question remains open.
 
+### Exploratory extension: five regression models on Train time folds
+
+The [additional model comparison](notebooks/06_delay_prediction/02c_delay_regression_model_comparison.ipynb) uses the same 21 predictors and three chronological folds entirely within the original Train split. It compares Linear Regression, Random Forest, LightGBM, XGBoost and CatBoost with a fold-specific median baseline. CatBoost15 is not rerun in this comparison. Fit orders must be purchased and delivered before each fold starts; 3,178 unique late orders are scored across the three later windows. Each algorithm has one fixed configuration, with preprocessing fitted on that fold's fit rows.
+
+| Configuration | Pooled out-of-time MAE (days) | RMSE (days) | Absolute error within 3 days |
+|---|---:|---:|---:|
+| Median baseline | **6.403** | 10.634 | **41.41%** |
+| LightGBM | 6.678 | **10.508** | 32.03% |
+| CatBoost | 6.860 | 10.718 | 32.13% |
+| XGBoost | 7.614 | 11.480 | 28.48% |
+| Linear Regression | 9.917 | 14.056 | 18.85% |
+| Random Forest | 10.192 | 14.462 | 19.73% |
+
+All five learned configurations have higher MAE than the median baseline; their pointwise purchase-date bootstrap intervals for MAE differences are above zero. LightGBM has the lowest MAE among the learned models and a slightly lower RMSE than the baseline, but MAE is the declared primary metric. These are exploratory results after prior data inspection, not a ranking of the best possible version of each algorithm. Small fold samples, pending-delivery exclusions and remaining dependence limit interpretation. Validation A/B and official Test are not scored, and the frozen demo models are unchanged.
+
+Sources: [fold audit](outputs/tables/delay_prediction/regression_model_comparison/fold_audit.csv), [pooled metrics](outputs/tables/delay_prediction/regression_model_comparison/pooled_metrics.csv), [bootstrap differences](outputs/tables/delay_prediction/regression_model_comparison/mae_differences_vs_baseline.csv), and [saved fold model manifest](outputs/tables/delay_prediction/regression_model_comparison/model_artifacts.csv). Fifteen fold-specific pipelines and three median-baseline JSON files are saved under `outputs/models/delay_regression_model_comparison/`; each pipeline was reloaded and checked against its original predictions.
+
 ## Local web demo
 
 `demo_web/` is a local research demo that runs both frozen models live. It uses only the Python standard-library HTTP server plus the project's existing packages, so no extra installation is needed. It reads research outputs and never retrains models or overwrites results.
