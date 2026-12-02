@@ -1,0 +1,17 @@
+{
+  "status": "completed",
+  "outer_folds": 3,
+  "inner_windows_per_fold": 2,
+  "candidates_per_algorithm": 8,
+  "candidate_inner_fits": 96,
+  "artifacts": 12,
+  "policies": 12,
+  "unique_outer_scored_orders": 3178,
+  "source_split": "train",
+  "inner_and_outer_ids_disjoint": true,
+  "reload_verified": true,
+  "validation_a_predicted": false,
+  "validation_b_predicted": false,
+  "test_predicted": false,
+  "completed_utc": "2026-12-02T10:12:24.735594+00:00"
+}

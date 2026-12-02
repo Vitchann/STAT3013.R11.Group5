@@ -1,0 +1,41 @@
+{
+  "model_path": "outputs/models/delay_regression_model_improvement/fold_3/CatBoost_tuned.joblib",
+  "model_sha256": "1f1161f108db6684d4b6b24f33572067417cde5caaed8b9ab36df57f8eb95a8f",
+  "fold": "fold_3",
+  "algorithm": "CatBoost",
+  "policy": "tuned",
+  "candidate": 0,
+  "features": [
+    "distance_km_mean",
+    "customer_state",
+    "item_count",
+    "seller_count",
+    "purchase_hour",
+    "purchase_weekday",
+    "estimated_window_days",
+    "items_value",
+    "freight_value",
+    "total_product_weight_g",
+    "total_product_volume_cm3",
+    "product_category_count",
+    "purchase_is_national_holiday",
+    "days_to_next_national_holiday",
+    "national_holiday_count_in_estimated_window",
+    "destination_rain_state_mean_mm",
+    "origin_rain_state_mean_mm",
+    "destination_humidity_state_mean_pct",
+    "origin_humidity_state_mean_pct",
+    "destination_air_temp_state_mean_c",
+    "origin_air_temp_state_mean_c"
+  ],
+  "categorical_features": [
+    "customer_state",
+    "purchase_weekday"
+  ],
+  "alpha": 1.0,
+  "median_days": 6.0,
+  "prediction_floor_days": 1,
+  "rounding": false,
+  "prediction_formula": "alpha * max(pipeline.predict(features),1) + (1-alpha)*median_days",
+  "note": "Underlying learned model saved even when alpha=0; external policy must be applied."
+}

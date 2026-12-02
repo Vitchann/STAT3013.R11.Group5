@@ -144,6 +144,28 @@ All five learned configurations have higher MAE than the median baseline; their 
 
 Sources: [fold audit](outputs/tables/delay_prediction/regression_model_comparison/fold_audit.csv), [pooled metrics](outputs/tables/delay_prediction/regression_model_comparison/pooled_metrics.csv), [bootstrap differences](outputs/tables/delay_prediction/regression_model_comparison/mae_differences_vs_baseline.csv), and [saved fold model manifest](outputs/tables/delay_prediction/regression_model_comparison/model_artifacts.csv). Fifteen fold-specific pipelines and three median-baseline JSON files are saved under `outputs/models/delay_regression_model_comparison/`; each pipeline was reloaded and checked against its original predictions.
 
+### Exploratory follow-up: error analysis, temporal tuning and median blending
+
+The [tuning and blending notebook](notebooks/06_delay_prediction/02d_delay_regression_error_tuning_blending.ipynb) examines the original LightGBM/CatBoost errors, then selects among eight fixed configurations per algorithm and six blend weights using two inner chronological windows within each outer fit sample. It retains the 21 predictors and the same outer folds. All 3,178 scoring orders remain in original Train; Validation A/B and official Test are not scored.
+
+The original learned models increase errors for the 1,749 orders delayed 1–7 days (55.0% of scoring orders), while reducing errors relative to the median in longer-delay groups. These actual-delay groups are retrospective diagnostics and cannot route new orders at purchase time.
+
+| Prediction policy | Pooled outer MAE (days) |
+|---|---:|
+| Median baseline | **6.403** |
+| Original LightGBM | 6.678 |
+| Tuned LightGBM | 6.558 |
+| LightGBM blended with median | 6.448 |
+| Original CatBoost | 6.860 |
+| Tuned CatBoost | 6.446 |
+| CatBoost blend policy | **6.403** |
+
+Tuning improves both original configurations, but no new learned policy demonstrates lower MAE than the median baseline. Tuned CatBoost minus median is +0.042 days (pointwise 95% purchase-date bootstrap CI −0.003 to +0.089); the LightGBM blend difference is +0.044 days (−0.003 to +0.093). Intervals crossing zero do not establish equivalence. The CatBoost blend selects alpha zero in all three inner selections, so its predictions are exactly the median baseline rather than an improvement from CatBoost. LightGBM blend alphas are 0.1, 1.0 and 0.0 across the folds.
+
+The outer periods were inspected before this follow-up; nested selection prevents direct parameter selection on scoring outcomes but does not undo adaptive reuse. Small inner samples (the smallest fit has 79 orders), pending-label exclusions and dependence limit interpretation. Bootstrap conditions on fixed predictions and does not include tuning/training uncertainty. Twelve saved pipelines have JSON policies specifying the external median blend and one-day floor; all were reloaded and independently checked.
+
+Sources: [original error analysis](outputs/tables/delay_prediction/regression_model_improvement/original_error_analysis.csv), [selected policies](outputs/tables/delay_prediction/regression_model_improvement/selected_policies.csv), [pooled metrics](outputs/tables/delay_prediction/regression_model_improvement/pooled_metrics.csv), [paired differences](outputs/tables/delay_prediction/regression_model_improvement/mae_differences.csv), and [model/policy manifest](outputs/tables/delay_prediction/regression_model_improvement/model_artifacts.csv).
+
 ## Local web demo
 
 `demo_web/` is a local research demo that runs both frozen models live. It uses only the Python standard-library HTTP server plus the project's existing packages, so no extra installation is needed. It reads research outputs and never retrains models or overwrites results.

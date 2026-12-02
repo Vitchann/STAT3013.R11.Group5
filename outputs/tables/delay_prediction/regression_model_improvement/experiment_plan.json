@@ -1,0 +1,201 @@
+{
+  "declared_utc": "2026-12-02T10:07:46.576684+00:00",
+  "stage": "post-inspection exploratory",
+  "question": "Can inner-temporal tuning or median blending improve delay-duration MAE?",
+  "source_split": "original Train late orders",
+  "outer_folds": [
+    [
+      "fold_1",
+      "2017-07-01",
+      "2017-10-01"
+    ],
+    [
+      "fold_2",
+      "2017-10-01",
+      "2018-01-01"
+    ],
+    [
+      "fold_3",
+      "2018-01-01",
+      "2018-03-02"
+    ]
+  ],
+  "inner_boundaries": "first purchase dates reaching cumulative 50% and 75%, plus one calendar day",
+  "inner_score_windows": "[50%,75%) and [75%,outer start) within outer fit sample",
+  "label_rule": "each fit order purchased and delivered before the applicable scoring start",
+  "inner_outcomes": "outer-fit outcomes already delivered before outer start; pending outcomes excluded",
+  "features": [
+    "distance_km_mean",
+    "customer_state",
+    "item_count",
+    "seller_count",
+    "purchase_hour",
+    "purchase_weekday",
+    "estimated_window_days",
+    "items_value",
+    "freight_value",
+    "total_product_weight_g",
+    "total_product_volume_cm3",
+    "product_category_count",
+    "purchase_is_national_holiday",
+    "days_to_next_national_holiday",
+    "national_holiday_count_in_estimated_window",
+    "destination_rain_state_mean_mm",
+    "origin_rain_state_mean_mm",
+    "destination_humidity_state_mean_pct",
+    "origin_humidity_state_mean_pct",
+    "destination_air_temp_state_mean_c",
+    "origin_air_temp_state_mean_c"
+  ],
+  "categorical_features": [
+    "customer_state",
+    "purchase_weekday"
+  ],
+  "grids": {
+    "LightGBM": [
+      {
+        "num_leaves": 7,
+        "min_child_samples": 50,
+        "reg_lambda": 10.0,
+        "n_estimators": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "num_leaves": 7,
+        "min_child_samples": 20,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "num_leaves": 7,
+        "min_child_samples": 20,
+        "reg_lambda": 5.0,
+        "n_estimators": 300,
+        "learning_rate": 0.03
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 50,
+        "reg_lambda": 10.0,
+        "n_estimators": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 20,
+        "reg_lambda": 5.0,
+        "n_estimators": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "num_leaves": 15,
+        "min_child_samples": 50,
+        "reg_lambda": 5.0,
+        "n_estimators": 300,
+        "learning_rate": 0.03
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 100,
+        "reg_lambda": 10.0,
+        "n_estimators": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "num_leaves": 31,
+        "min_child_samples": 20,
+        "reg_lambda": 0.0,
+        "n_estimators": 100,
+        "learning_rate": 0.1
+      }
+    ],
+    "CatBoost": [
+      {
+        "depth": 2,
+        "l2_leaf_reg": 30.0,
+        "iterations": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "depth": 2,
+        "l2_leaf_reg": 10.0,
+        "iterations": 300,
+        "learning_rate": 0.03
+      },
+      {
+        "depth": 3,
+        "l2_leaf_reg": 30.0,
+        "iterations": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "depth": 3,
+        "l2_leaf_reg": 10.0,
+        "iterations": 300,
+        "learning_rate": 0.03
+      },
+      {
+        "depth": 4,
+        "l2_leaf_reg": 30.0,
+        "iterations": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "depth": 4,
+        "l2_leaf_reg": 100.0,
+        "iterations": 300,
+        "learning_rate": 0.03
+      },
+      {
+        "depth": 6,
+        "l2_leaf_reg": 30.0,
+        "iterations": 100,
+        "learning_rate": 0.05
+      },
+      {
+        "depth": 6,
+        "l2_leaf_reg": 3.0,
+        "iterations": 100,
+        "learning_rate": 0.1
+      }
+    ]
+  },
+  "alphas": [
+    0.0,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "candidate_selection": "minimum pooled inner MAE; ties within 1e-10 prefer smaller candidate index",
+  "blend_selection": "minimum pooled inner MAE across candidate-alpha pairs; ties prefer smaller alpha then candidate index",
+  "blend_formula": "alpha * floored model prediction + (1-alpha) * applicable fit median",
+  "raw_and_blend": "select separate policies; refit selected candidates on full outer fit sample",
+  "preprocessing_fit": "applicable fit sample only",
+  "empty_numeric_column": "zero only if no fit observations",
+  "primary_metric": "MAE",
+  "secondary_metrics": [
+    "RMSE",
+    "within_3_days",
+    "bias"
+  ],
+  "prediction_floor_days": 1,
+  "rounding": false,
+  "early_stopping": false,
+  "bootstrap_unit": "whole purchase date",
+  "bootstrap_reps": 2000,
+  "bootstrap_seed": 42,
+  "ci_scope": "pointwise 95%; does not include tuning/training uncertainty",
+  "holm_family": "eight differences: four new policies vs median and four vs own original model",
+  "validation_a_predicted": false,
+  "validation_b_predicted": false,
+  "test_predicted": false,
+  "warning": "Outer periods were inspected previously; nested selection does not undo adaptive reuse.",
+  "input_hashes": {
+    "data/processed/research_data_weather_price_holiday_assume_utc.csv": "83c8387c68716ca388e3634a6c76dfbdaa72ba7b6ee8b29ec07b798b1a369593",
+    "docs/predictor_list.csv": "044dc58a193c4f92f9bc5d09388d666956040ab51c765367f70a79ca4549569e",
+    "data/ml_preparation/split_manifest.csv": "4acf1fd734bf69d5e45e8ba923b8c52a50ed87e0745909d6176fa7fad1475582"
+  }
+}

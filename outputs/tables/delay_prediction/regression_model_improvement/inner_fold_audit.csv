@@ -1,0 +1,7 @@
+fold,inner,start,end_exclusive,fit_orders,score_orders,pending_excluded,baseline_median
+fold_1,inner_1,2017-04-10,2017-04-29,79,106,131,7.0
+fold_1,inner_2,2017-04-29,2017-07-01,141,103,175,7.0
+fold_2,inner_1,2017-05-12,2017-07-12,178,186,207,7.0
+fold_2,inner_2,2017-07-12,2017-10-01,443,190,128,6.0
+fold_3,inner_1,2017-09-17,2017-11-22,659,471,226,6.0
+fold_3,inner_2,2017-11-22,2018-01-01,1066,409,290,6.0
